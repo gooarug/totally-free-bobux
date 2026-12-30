@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Robux</title>
+<style>
+:root{color-scheme:light;--bg:#fff3b0;--card:#fff;--ink:#1d1a39;--hot:#c2185b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1a39;--card:#2d2956;--ink:#fff3b0;--hot:#ff6fa5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1a39;--card:#2d2956;--ink:#fff3b0;--hot:#ff6fa5}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;text-align:center}
+.warn{background:#c2185b;color:#fff;padding:10px;font-weight:bold}
+main{max-width:420px;margin:24px auto;padding:24px;background:var(--card);border:4px solid var(--ink);border-radius:16px;width:calc(100% - 88px)}
+h1{font-size:2rem;margin:0 0 16px}
+input,select,button{box-sizing:border-box;font:inherit;font-size:1.1rem;width:100%;padding:12px;margin-top:10px;border-radius:10px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+button{background:var(--hot);color:var(--card);font-weight:bold;cursor:pointer}
+progress{width:100%;height:20px;margin-top:16px;accent-color:var(--hot)}
+#msg{min-height:3em;font-size:1.2rem;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>Free Robux</h1>
+<p>Robux: <strong id="count">0</strong></p>
+<input id="user" placeholder="Username" aria-label="Username" autocomplete="off">
+<select id="amt" aria-label="Amount"><option>1,000</option><option>10,000</option><option>999,999,999</option></select>
+<button id="go">Get Robux</button>
+<progress id="bar" max="100" value="0" aria-label="Pretend loading"></progress>
+<p id="msg" aria-live="polite"></p>
+</main>
+<script>
+const go=document.getElementById('go'),bar=document.getElementById('bar'),msg=document.getElementById('msg'),amt=document.getElementById('amt');
+const steps=['Connecting…','Finding your account…','Adding Robux…','Almost done…'];
+go.onclick=()=>{
+  go.disabled=true;let p=0;
+  const t=setInterval(()=>{
+    p+=2;bar.value=p;document.getElementById('count').textContent=Math.round(Number(amt.value.replace(/,/g,''))*p/100).toLocaleString('en-US');msg.textContent=steps[Math.min(3,Math.floor(p/25))];
+    if(p>=100){clearInterval(t);document.getElementById('count').textContent='0';msg.textContent='Got you, '+(document.getElementById('user').value||'friend')+'! It was a prank. You got 0 Robux. Never trust free Robux pages.';document.querySelector('h1').textContent='FAKE!';document.querySelector('h1').style.cssText='font-size:5rem;color:var(--hot)';go.disabled=false;go.textContent='Get fooled again';}
+  },80);
+};
+</script>
+<div id="obby" style="position:fixed;inset:0;z-index:5;background:#87ceeb;touch-action:none;user-select:none;-webkit-user-select:none">
+<div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);width:100%;color:#000;font-weight:bold">Beat the obby to get your Robux! Reach the gold block.</div>
+<div style="position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:100%;display:flex;gap:8px;justify-content:center">
+<div id="joy" aria-label="Joystick" style="width:110px;height:110px;border-radius:50%;background:#0006;touch-action:none;margin-right:auto;margin-left:20px;position:relative"><div id="knob" style="position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:#fff;pointer-events:none"></div></div><button class="k" data-k=" " style="width:90px;height:90px;border-radius:50%;margin-right:20px;align-self:center">Jump</button>
+</div>
+</div>
+<style>.k{width:auto;min-width:56px;margin:0;touch-action:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const box=document.getElementById('obby');
+if(!window.THREE){box.remove();return;}
+let r;try{r=new THREE.WebGLRenderer({antialias:true});}catch(e){box.remove();return;}
+r.setSize(innerWidth,innerHeight);box.prepend(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444466,1.1));
+const cube=(w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));scene.add(m);return m;};
+const pads=[[0,0,0],[0,.4,-4.8],[2,.8,-9.6],[-1,1.2,-14.4],[0,1.6,-19.2],[-2,2,-24],[0,2.4,-28.8],[2,2.8,-33.6],[0,3.2,-38.4],[0,3.6,-43.2]].map((p,i,a)=>{const end=i==a.length-1,s=i==0||end?3:2;const m=cube(s,1,s,end?0xffd700:[0xe53935,0x43a047,0x1e88e5,0x8e24aa][i%4]);m.position.set(...p);m.userData={x:p[0],half:(s+.8)/2,move:i==4||i==6||i==8,dx:0};return m;});
+let on=null;
+const me=cube(.8,1,.8,0xff9800),keys={};let vy=0,ground=false,done=false;
+const reset=()=>{me.position.set(0,1,0);vy=0;};reset();
+const set=(k,v)=>keys[k]=v;
+addEventListener('keydown',e=>{if(!done&&(e.key===' '||e.key.startsWith('Arrow')))e.preventDefault();set(e.key,true);});
+addEventListener('keyup',e=>set(e.key,false));
+box.querySelectorAll('.k').forEach(b=>{b.onpointerdown=()=>set(b.dataset.k,true);b.onpointerup=b.onpointercancel=b.onpointerleave=()=>set(b.dataset.k,false);});
+addEventListener('resize',()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+const art=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';draw(g);return new THREE.CanvasTexture(c);};
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),new THREE.MeshBasicMaterial({map:art(1024,256,g=>{g.fillStyle='#fff';g.fillRect(0,0,1024,256);g.fillStyle='#000';g.font='bold 68px sans-serif';g.fillText('free robux (totally real) ↑',512,128,980);})}));sign.position.set(0,3.4,-6);scene.add(sign);
+const face=new THREE.MeshBasicMaterial({map:art(256,256,g=>{g.fillStyle='#ffd700';g.fillRect(0,0,256,256);g.fillStyle='#7a5200';g.font='bold 120px sans-serif';g.fillText('R$',128,132);})});
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.25,40),[new THREE.MeshBasicMaterial({color:0xc99700}),face,face]);disc.rotation.x=Math.PI/2;
+const coin=new THREE.Group();coin.add(disc);coin.position.set(0,6,-43.2);scene.add(coin);
+let jx=0,jz=0;const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+const move=e=>{const b=joy.getBoundingClientRect();let x=(e.clientX-b.left-55)/40,z=(e.clientY-b.top-55)/40;const l=Math.max(1,Math.hypot(x,z));jx=x/l;jz=z/l;knob.style.transform=`translate(${jx*32}px,${jz*32}px)`;};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e);};
+joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e);};
+joy.onpointerup=joy.onpointercancel=()=>{jx=jz=0;knob.style.transform='';};
+const clock=new THREE.Clock();
+(function loop(){
+if(done)return;requestAnimationFrame(loop);
+const t=Math.min(clock.getDelta(),.03),p=me.position,old=p.y;
+coin.rotation.y+=3*t;
+pads.forEach(m=>{if(m.userData.move){const x=m.userData.x+Math.sin(clock.elapsedTime*1.5)*2;m.userData.dx=x-m.position.x;m.position.x=x;}});
+if(on)p.x+=on.userData.dx;on=null;
+p.x+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+jx)*5*t;
+p.z+=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+jz)*5*t;
+if(keys[' ']&&ground)vy=8;
+vy-=20*t;p.y+=vy*t;ground=false;
+pads.forEach((m,i)=>{const q=m.position,top=q.y+1;if(Math.abs(p.x-q.x)<m.userData.half&&Math.abs(p.z-q.z)<m.userData.half&&vy<=0&&old>=top-.05&&p.y<=top){on=m;p.y=top;vy=0;ground=true;if(i==pads.length-1){done=true;box.remove();r.dispose();}}});
+if(p.y<-8)reset();
+cam.position.set(p.x,p.y+4,p.z+7);cam.lookAt(p.x,p.y,p.z-2);r.render(scene,cam);
+})();
+})();
+</script>
+</body>
+</html>
